@@ -8,6 +8,8 @@ import (
 	"os/exec"
 	"strconv"
 	"strings"
+
+	"github.com/mo-taki/raspi-room-monitor/internal/nagios"
 )
 
 func getCO2() string {
@@ -21,8 +23,8 @@ func getCO2() string {
 
 func main() {
 	var (
-		w = flag.Int("w", 0, "int flag")
-		c = flag.Int("c", 0, "int flag")
+		w = flag.Int("w", 0, "warning threshold (C)")
+		c = flag.Int("c", 0, "critical threshold (C)")
 	)
 	flag.Parse()
 
@@ -37,11 +39,5 @@ func main() {
 	msg := "CO2 Concentration: %vppm\n"
 
 	fmt.Printf(msg, co2Value)
-	if co2Value >= *c {
-		os.Exit(2)
-	} else if co2Value >= *w {
-		os.Exit(1)
-	} else {
-		os.Exit(0)
-	}
+	os.Exit(nagios.Evaluate(co2Value, *w, *c))
 }

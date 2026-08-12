@@ -4,42 +4,35 @@ import (
 	"flag"
 	"fmt"
 	"os"
-	"os/exec"
 	"strconv"
 	"strings"
+
+	"github.com/mo-taki/raspi-room-monitor/internal/nagios"
 )
 
 func main() {
 	var (
-		w = flag.Int("w", 0, "int flag")
-		c = flag.Int("c", 0, "int flag")
-		f = flag.String("f", "", "string flag")
+		w = flag.Int("w", 0, "warning threshold (C)")
+		c = flag.Int("c", 0, "critical threshold (C)")
+		f = flag.String("f", "", "sysfs thermal file path")
 	)
 	flag.Parse()
 
-	// cmdResult, err := exec.Command("cat", "/sys/devices/platform/coretemp.0/hwmon/hwmon1/temp3_input").Output()
-	cmdResult, err := exec.Command("cat", *f).Output()
+	content, err := os.ReadFile(*f)
 	if err != nil {
 		fmt.Println(err)
-		os.Exit(3)
+		os.Exit(nagios.Unknown)
 	}
 
-	value, err := strconv.Atoi(strings.ReplaceAll(string(cmdResult), "\n", ""))
+	value, err := strconv.Atoi(strings.ReplaceAll(string(content), "\n", ""))
 	if err != nil {
 		fmt.Println(err)
-		os.Exit(3)
+		os.Exit(nagios.Unknown)
 	}
 
 	temp := value / 1000
 
-	msg := fmt.Sprintf("CPU Temperature is %dC\n", temp)
-	fmt.Printf(msg)
+	fmt.Printf("CPU Temperature is %dC\n", temp)
 
-	if temp >= *c {
-		os.Exit(2)
-	} else if temp >= *w {
-		os.Exit(1)
-	} else {
-		os.Exit(0)
-	}
+	os.Exit(nagios.Evaluate(temp, *w, *c))
 }
