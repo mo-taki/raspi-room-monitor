@@ -21,35 +21,19 @@ type RequestBody struct {
 	Messages []Message `json:"messages"`
 }
 
-type Config struct {
-	UserID             string `json:"USER_ID"`
-	ChannelAccessToken string `json:"CHANNEL_ACCESS_TOKEN"`
-}
-
 const (
 	ENDPOINT = "https://api.line.me/v2/bot/message/push"
 )
 
-func loadConfig() (*Config, error) {
-	f, err := os.ReadFile("/Users/ew/work/raspi-room-monitor/alert_to_line/config.json")
-	if err != nil {
-		log.Fatal(err)
-	}
-
-	var cfg Config
-
-	json.Unmarshal(f, &cfg)
-	return &cfg, err
-}
-
 func sendMessage(message string) {
-	env, err := loadConfig()
-	if err != nil {
-		log.Fatal(err)
+	userID := os.Getenv("LINE_USER_ID")
+	token := os.Getenv("LINE_CHANNEL_ACCESS_TOKEN")
+	if userID == "" || token == "" {
+		log.Fatal("LINE_USER_ID or LINE_CHANNEL_ACCESS_TOKEN is empty.")
 	}
 
 	requestBody := RequestBody{
-		To: env.UserID,
+		To: userID,
 		Messages: []Message{
 			{
 				Type: "text",
@@ -60,25 +44,29 @@ func sendMessage(message string) {
 
 	jsonString, err := json.Marshal(requestBody)
 	if err != nil {
-		panic("Error")
+		log.Fatal(err)
 	}
 	req, err := http.NewRequest("POST", ENDPOINT, bytes.NewBuffer(jsonString))
 	if err != nil {
-		panic("Error")
+		log.Fatal(err)
 	}
 	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("Authorization", "Bearer "+env.ChannelAccessToken)
+	req.Header.Set("Authorization", "Bearer "+token)
 
 	client := new(http.Client)
 	resp, err := client.Do(req)
 	if err != nil {
-		panic("Error")
+		log.Fatal(err)
 	}
 	defer resp.Body.Close()
 
 	byteArray, err := io.ReadAll(resp.Body)
 	if err != nil {
-		panic("Error")
+		log.Fatal(err)
+	}
+
+	if resp.StatusCode != http.StatusOK {
+		log.Fatalf("LINE API returned %v: %s", resp.StatusCode, byteArray)
 	}
 
 	fmt.Printf("%#v\n", string(byteArray))
@@ -88,7 +76,9 @@ func sendMessage(message string) {
 func main() {
 	flag.Parse()
 	args := flag.Args()
-
+	if len(args) == 0 {
+		log.Fatal("usage: alert_to_line test | alert_to_line HOST|SERVICE <nagios args...>")
+	}
 	if args[0] == "test" {
 		sendMessage("Test Message")
 		return
