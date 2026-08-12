@@ -31,7 +31,7 @@ const (
 )
 
 func loadConfig() (*Config, error) {
-	f, err := os.ReadFile("/usr/local/alert_to_line/config.json")
+	f, err := os.ReadFile("/Users/ew/work/raspi-room-monitor/alert_to_line/config.json")
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -128,9 +128,9 @@ func main() {
 
 	switch alertType {
 	case "HOST":
-		alertMsg = fmt.Sprintf("%v %v %v\nHost: %v\n\n %v",args[0], args[3], stateIcon, args[2], args[5] )
+		alertMsg = fmt.Sprintf("%v %v %v\nHost: %v\n\n %v", args[0], args[3], stateIcon, args[2], args[5])
 	case "SERVICE":
-		alertMsg = fmt.Sprintf("%v %v %v %v\nHost: %v\n\n%v",args[0], args[2], args[5], stateIcon, args[3], args[7])
+		alertMsg = fmt.Sprintf("%v %v %v %v\nHost: %v\n\n%v", args[0], args[2], args[5], stateIcon, args[3], args[7])
 	default:
 		log.Fatal("first arg is not HOST or SERVICE")
 	}
