@@ -3,7 +3,7 @@ Description=Room monitor: read MH-Z19, drive LCD, publish latest values
 
 [Service]
 Type=simple
-ExecStart=/usr/bin/python3 /opt/room-monitor/room_monitor.py
+ExecStart=/usr/bin/python3 /home/ew/work/raspi-room-monitor/monitor/room_monitor.py
 RuntimeDirectory=room-monitor
 Restart=always
 RestartSec=5
