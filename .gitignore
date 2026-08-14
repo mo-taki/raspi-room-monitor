@@ -4,3 +4,4 @@ config.json
 *.env
 !*.env.example
 bin/
+.DS_Store
