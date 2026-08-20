@@ -2,6 +2,8 @@
 
 Raspberry Pi + MH-Z19 センサで部屋のCO2濃度・温度を測定し、LCD表示・Nagios監視・LINE通知を行う自宅監視システム。
 
+![img](docs/ss.jpeg)
+
 ## 構成
 
 ```
