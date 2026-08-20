@@ -86,7 +86,7 @@ sudo systemctl enable --now nagios httpd
 
 ## メモ
 
-- 定期的にセンサーのキャリブレーションが必要
+- センサーの仕様上、定期的にセンサーのキャリブレーションが必要（数ヶ月に1度）
   1. 30分程度外気に触れさせる
   2. `sudo systemctl stop room-monitor `
   3. `sudo python3 -m mh_z19 --zero_point_calibration`
