@@ -90,7 +90,7 @@ sudo systemctl enable --now nagios httpd
   1. 30分程度外気に触れさせる
   2. `sudo systemctl stop room-monitor `
   3. `sudo python3 -m mh_z19 --zero_point_calibration`
-  4. `systemctl start room-monitor`
+  4. `sudo systemctl start room-monitor`
 
 ## TODO
 
