@@ -39,6 +39,8 @@ def update_display(display, co2, temp):
     display.lcd_display_string('CO2:{} TEMP:{}{}'.format(co2, temp, chr(0xDF)), 2)
 
 def main():
+    mh_z19.abc_off()
+
     locale.setlocale(locale.LC_TIME, 'C.UTF-8')
     display = drivers.Lcd()
 
